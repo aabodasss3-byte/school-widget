@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Моё расписание</title>
+<style>
+body {
+  background:#101018;
+  color:white;
+  font-family:Arial,sans-serif;
+  padding:20px;
+}
+h1 {color:#a879ff}
+.card {
+  background:#25232d;
+  border-radius:18px;
+  padding:20px;
+  margin:15px 0;
+}
+.time {color:#b69aff;font-size:20px}
+</style>
+</head>
+<body>
+<h1>📚 Моё расписание</h1>
+<div class="card">
+  <h2>Текущий урок</h2>
+  <h3 id="subject">Загрузка...</h3>
+  <p class="time" id="timer"></p>
+  <p id="room"></p>
+</div>
+<div class="card">
+  <h2>Следующий урок</h2>
+  <p id="next"></p>
+</div>
+<script>
+const lessons = [
+ {name:"Разговоры о важном",start:"08:30",end:"09:15",room:"30"},
+ {name:"Английский",start:"09:30",end:"10:15",room:"30"},
+ {name:"История",start:"10:30",end:"11:15",room:"49"},
+ {name:"Геометрия",start:"11:35",end:"12:20",room:"52"},
+ {name:"Биология",start:"12:35",end:"13:20",room:"54"},
+ {name:"Физика",start:"13:40",end:"14:25",room:"58"},
+ {name:"Информатика",start:"14:45",end:"15:30",room:"13"}
+];
+
+function update(){
+ const now=new Date();
+ const min=now.getHours()*60+now.getMinutes();
+ let current=lessons.findIndex(l=>{
+  let s=+l.start.slice(0,2)*60+ +l.start.slice(3);
+  let e=+l.end.slice(0,2)*60+ +l.end.slice(3);
+  return min>=s && min<e;
+ });
+ if(current>=0){
+  let l=lessons[current];
+  document.getElementById("subject").textContent=l.name;
+  document.getElementById("room").textContent="Кабинет "+l.room;
+  let e=+l.end.slice(0,2)*60+ +l.end.slice(3);
+  document.getElementById("timer").textContent="До звонка: "+(e-min)+" мин.";
+  document.getElementById("next").textContent=lessons[current+1]?.name||"Уроки закончились";
+ }else{
+  document.getElementById("subject").textContent="Перемена";
+  document.getElementById("room").textContent="";
+  document.getElementById("timer").textContent="Отдыхай!";
+  let next=lessons.find(l=>min<+l.start.slice(0,2)*60+ +l.start.slice(3));
+  document.getElementById("next").textContent=next?.name||"Уроки закончились";
+ }
+}
+update();
+setInterval(update,1000);
+</script>
+</body>
+</html>
